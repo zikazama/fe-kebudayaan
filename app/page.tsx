@@ -1,6 +1,13 @@
 import ThemeToggle from '@/components/theme-toggle';
 import { getLandingData, type CulturalEvent } from '@/lib/api';
 
+const programIconSources = [
+  '/icons/program-protection.svg',
+  '/icons/program-ecosystem.svg',
+  '/icons/program-talent.svg',
+  '/icons/program-digital.svg',
+];
+
 function formatDateRange(event: CulturalEvent) {
   const start = new Date(event.startAt);
   const end = new Date(event.endAt);
@@ -49,7 +56,7 @@ export default async function Home() {
       <header className="site-header">
         <nav className="nav shell" aria-label="Navigasi utama">
           <a className="brand" href="#beranda" aria-label="Beranda Kementerian Kebudayaan">
-            <span className="brand-mark">KB</span>
+            <img className="brand-mark" src="/icons/logo-mark.svg" alt="" aria-hidden="true" />
             <span>
               <strong>Kementerian</strong>
               <small>Kebudayaan</small>
@@ -156,7 +163,7 @@ export default async function Home() {
               <article className="program-card" key={program.title} style={{ borderTopColor: program.accent }}>
                 <span className="program-number">0{index + 1}</span>
                 <span className="program-icon" style={{ color: program.accent }}>
-                  {program.icon}
+                  <img src={programIconSources[index % programIconSources.length]} alt="" aria-hidden="true" />
                 </span>
                 <h3>{program.title}</h3>
                 <p>{program.summary}</p>
@@ -241,7 +248,7 @@ export default async function Home() {
         <div className="shell footer-grid">
           <div>
             <a className="brand footer-brand" href="#beranda">
-              <span className="brand-mark">KB</span>
+              <img className="brand-mark" src="/icons/logo-mark.svg" alt="" aria-hidden="true" />
               <span>
                 <strong>Kementerian</strong>
                 <small>Kebudayaan</small>
