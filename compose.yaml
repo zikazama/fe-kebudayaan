@@ -1,0 +1,13 @@
+name: fe-kebudayaan
+
+services:
+  fe-kebudayaan:
+    build: .
+    environment:
+      CONTENT_API_URL: http://host.docker.internal:8001
+      EVENTS_API_URL: http://host.docker.internal:8002
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
