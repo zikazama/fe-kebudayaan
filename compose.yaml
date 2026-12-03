@@ -2,6 +2,7 @@ name: fe-kebudayaan
 
 services:
   fe-kebudayaan:
+    image: ${IMAGE:-fe-kebudayaan:local}
     build: .
     environment:
       CONTENT_API_URL: http://host.docker.internal:8001
