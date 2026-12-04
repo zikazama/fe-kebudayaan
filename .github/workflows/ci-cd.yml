@@ -52,15 +52,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Scan
+      # Let the scanner itself wait for the quality gate. This avoids the race
+      # where the separate gate action queries before Sonar has computed the
+      # result ("Quality Gate not set for the project").
+      - name: Scan & wait for quality gate
         uses: SonarSource/sonarqube-scan-action@v5
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ env.SONAR_HOST_URL }}
-
-      - name: Quality gate
-        uses: SonarSource/sonarqube-quality-gate-action@v1
-        timeout-minutes: 5
+        with:
+          args: -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ env.SONAR_HOST_URL }}
