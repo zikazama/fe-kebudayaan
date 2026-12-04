@@ -110,13 +110,28 @@ jobs:
 
       - name: Pull image & restart service
         run: |
-          set -e
+          set -euo pipefail
           cd "$HOME/kebudayaan-apps/${{ env.IMAGE_NAME }}"
           cp "$GITHUB_WORKSPACE/compose.yaml" compose.yaml
           export IMAGE="docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}"
-          docker compose pull "${{ env.IMAGE_NAME }}"
+
+          echo "Deploying $IMAGE"
+          # The runner's route to Docker Hub is slow and intermittently drops,
+          # so retry the pull before giving up.
+          pulled=0
+          for i in 1 2 3 4 5; do
+            if docker compose pull "${{ env.IMAGE_NAME }}"; then pulled=1; break; fi
+            echo "pull failed (attempt $i/5), retrying in 10s..."; sleep 10
+          done
+          if [ "$pulled" != "1" ]; then echo "image pull failed after retries"; exit 1; fi
+
           docker compose up -d --no-build --remove-orphans
-          docker image prune -f
-          sleep 10
-          curl -fsS http://127.0.0.1:3000/ > /dev/null
-          echo "deploy ok"
+
+          # Poll the frontend until it answers.
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/ > /dev/null; then
+              echo "deploy ok"; docker image prune -f; exit 0
+            fi
+            sleep 3
+          done
+          echo "health check failed"; docker compose logs --tail 50; exit 1
