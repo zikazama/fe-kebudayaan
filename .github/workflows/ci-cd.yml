@@ -128,7 +128,16 @@ jobs:
           # Poll the frontend until it answers.
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/ > /dev/null; then
-              echo "deploy ok"; docker image prune -f; exit 0
+              echo "deploy ok"
+              docker image prune -f
+              # Drop older tags of this repo so the runner disk does not fill up
+              # after many deploys. The current sha tag and "latest" are kept.
+              repo="${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}"
+              keep="sha-${{ github.sha }}"
+              docker images "$repo" --format '{{.Tag}}' | grep -v -x "$keep" | grep -v -x latest | while read -r tag; do
+                [ -n "$tag" ] && docker image rm "$repo:$tag" >/dev/null 2>&1 || true
+              done
+              exit 0
             fi
             sleep 3
           done
