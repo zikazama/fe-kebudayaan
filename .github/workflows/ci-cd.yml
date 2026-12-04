@@ -124,7 +124,7 @@ jobs:
           set -e
           cd "$HOME/kebudayaan-apps/${{ env.IMAGE_NAME }}"
           cp "$GITHUB_WORKSPACE/compose.yaml" compose.yaml
-          export IMAGE="ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          export IMAGE="ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}"
           docker compose pull
           docker compose up -d --no-build --remove-orphans
           docker image prune -f
